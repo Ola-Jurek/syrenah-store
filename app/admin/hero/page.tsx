@@ -7,6 +7,7 @@ import {
   ensureAdminToken,
   recoverAdminToken,
 } from "@/lib/adminToken";
+import { ImageFileSize } from "@/components/admin/ImageFileSize";
 
 type HeroImage = {
   id: string;
@@ -531,10 +532,13 @@ function HeroMediaSlot({
                   />
                 )}
               </div>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="text-xs uppercase tracking-wide text-black/40">
-                  {image.mediaType === "video" ? "Film" : "Zdjęcie"}
-                </p>
+              <div className="mt-2 flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs uppercase tracking-wide text-black/40">
+                    {image.mediaType === "video" ? "Film" : "Zdjęcie"}
+                  </p>
+                  <ImageFileSize url={image.imageUrl} className="mt-0.5" />
+                </div>
                 <button
                   type="button"
                   onClick={() => onDelete(image.id)}
