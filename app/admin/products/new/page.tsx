@@ -25,6 +25,7 @@ import {
   getAdminToken,
   promptAdminToken,
 } from "@/lib/adminToken";
+import { ImageFileSize } from "@/components/admin/ImageFileSize";
 
 type Category = {
   id: string;
@@ -756,12 +757,13 @@ export default function NewProductPage() {
                       </div>
                     </div>
                   ) : img.url ? (
-                    <div>
+                    <div className="space-y-2">
                       <img
                         src={img.url}
                         alt={img.altPl || "Preview"}
                         className="w-full h-48 object-cover rounded border border-black/10"
                       />
+                      <ImageFileSize url={img.url} />
                     </div>
                   ) : (
                     <div>

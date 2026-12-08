@@ -42,6 +42,7 @@ function HeroMedia({ items }: { items: HeroImage[] }) {
   const images = videos.length > 0 ? [] : items;
   const active = videos.length > 0 ? videos : images;
   const hasMultipleImages = images.length > 1;
+  const current = active[currentIndex];
 
   useEffect(() => {
     if (videos.length > 0 || images.length <= 1) return;
@@ -51,56 +52,55 @@ function HeroMedia({ items }: { items: HeroImage[] }) {
     return () => clearInterval(interval);
   }, [videos.length, images.length]);
 
+  if (!current) return null;
+
+  // Tylko aktualny slajd — niewidoczne wcześniej też szły do przeglądarki
+  // i generowały egress ze Storage.
   return (
-    <>
-      {active.map((item, index) => (
-        <div
-          key={item.id}
-          className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${
-            index === currentIndex ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div
-            className={`relative h-full w-full ${
-              hasMultipleImages ? "animate-ken-burns" : ""
-            }`}
-          >
-            {item.mediaType === "video" ? (
-              <video
-                src={item.imageUrl}
-                className="absolute inset-0 h-full w-full object-cover"
-                autoPlay
-                muted
-                loop={videos.length === 1}
-                playsInline
-                onEnded={() => {
-                  if (videos.length > 1) {
-                    setCurrentIndex((prev) => (prev + 1) % videos.length);
-                  }
-                }}
-              />
-            ) : (
-              <Image
-                src={item.imageUrl}
-                alt=""
-                fill
-                className="object-cover"
-                priority={index === 0}
-                sizes="100vw"
-                placeholder="blur"
-                blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0VERTNERiIvPjwvc3ZnPg=="
-              />
-            )}
-          </div>
-        </div>
-      ))}
-    </>
+    <div
+      key={current.id}
+      className="absolute inset-0 h-full w-full animate-in fade-in duration-700"
+    >
+      <div
+        className={`relative h-full w-full ${
+          hasMultipleImages ? "animate-ken-burns" : ""
+        }`}
+      >
+        {current.mediaType === "video" ? (
+          <video
+            src={current.imageUrl}
+            className="absolute inset-0 h-full w-full object-cover"
+            autoPlay
+            muted
+            loop={videos.length === 1}
+            playsInline
+            onEnded={() => {
+              if (videos.length > 1) {
+                setCurrentIndex((prev) => (prev + 1) % videos.length);
+              }
+            }}
+          />
+        ) : (
+          <Image
+            src={current.imageUrl}
+            alt=""
+            fill
+            className="object-cover"
+            priority
+            sizes="100vw"
+            placeholder="blur"
+            blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI0VERTNERiIvPjwvc3ZnPg=="
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
 export function HeroSection({ heroSettings }: Props) {
   const { locale } = useLanguage();
   const [mounted, setMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   const title =
     locale === "en" && heroSettings?.titleEn?.trim()
@@ -117,6 +117,14 @@ export function HeroSection({ heroSettings }: Props) {
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   if (!heroSettings || heroSettings.images.length === 0) {
@@ -166,14 +174,13 @@ export function HeroSection({ heroSettings }: Props) {
 
   const mobileMedia = pickMedia(heroSettings.images, "mobile");
   const desktopMedia = pickMedia(heroSettings.images, "desktop");
+  // Tylko jeden viewport naraz — CSS hide i tak pobierało oba zestawy zdjęć
+  const viewportMedia = isDesktop ? desktopMedia : mobileMedia;
 
   return (
     <section className="relative mt-16 h-[calc(100svh-64px)] w-full overflow-hidden md:mt-0 md:h-[calc(100vh-64px)]">
-      <div className="absolute inset-0 md:hidden">
-        <HeroMedia items={mobileMedia} />
-      </div>
-      <div className="absolute inset-0 hidden md:block">
-        <HeroMedia items={desktopMedia} />
+      <div className="absolute inset-0">
+        <HeroMedia items={viewportMedia} />
       </div>
 
       {/* Gradient Overlay for text readability */}

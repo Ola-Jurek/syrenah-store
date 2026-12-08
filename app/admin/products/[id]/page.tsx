@@ -25,6 +25,7 @@ import {
   getAdminToken,
   promptAdminToken,
 } from "@/lib/adminToken";
+import { ImageFileSize } from "@/components/admin/ImageFileSize";
 
 type Category = {
   id: string;
@@ -998,11 +999,14 @@ export default function EditProductPage() {
                           </div>
                         </div>
                       ) : img.url ? (
-                        <img
-                          src={img.url}
-                          alt={img.altPl || "Preview"}
-                          className="w-full h-48 object-cover rounded border border-black/10"
-                        />
+                        <div className="space-y-2">
+                          <img
+                            src={img.url}
+                            alt={img.altPl || "Preview"}
+                            className="w-full h-48 object-cover rounded border border-black/10"
+                          />
+                          <ImageFileSize url={img.url} />
+                        </div>
                       ) : (
                         <div>
                           <Label htmlFor={`file-upload-edit-${index}`} className="text-black/70">

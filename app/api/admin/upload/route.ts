@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { assertAdmin } from "@/lib/adminAuth";
+import { optimizeImageBuffer } from "@/lib/image-optimize";
 import { supabaseAdmin } from "@/lib/supabase";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -60,19 +61,30 @@ export async function POST(req: Request) {
     // Generuj unikalną nazwę pliku
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(2, 15);
-    const fileExtension = file.name.split(".").pop();
-    const fileName = `${timestamp}-${randomString}.${fileExtension}`;
-    const filePath = `${fileName}`;
+    const fileExtensionOrig = file.name.split(".").pop();
 
     // Konwertuj File do ArrayBuffer
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    let buffer: Buffer = Buffer.from(arrayBuffer);
+    let contentType = file.type;
+    let ext = file.name.split(".").pop();
+
+    // Kompresja zdjęć: max 1920 px szerokości, WebP
+    if (isImage) {
+      buffer = await optimizeImageBuffer(buffer);
+      contentType = "image/webp";
+      ext = "webp";
+    }
+
+    const fileName = `${timestamp}-${randomString}.${ext ?? fileExtensionOrig}`;
+    const filePath = `${fileName}`;
 
     // Prześlij do Supabase Storage
     const { data, error } = await supabaseAdmin.storage
       .from("product-images")
       .upload(filePath, buffer, {
-        contentType: file.type,
+        contentType,
+        cacheControl: "31536000",
         upsert: false,
       });
 

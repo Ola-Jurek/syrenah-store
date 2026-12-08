@@ -10,6 +10,7 @@ import {
   getAdminToken,
   promptAdminToken,
 } from "@/lib/adminToken";
+import { ImageFileSize } from "@/components/admin/ImageFileSize";
 
 type Category = {
   id: string;
@@ -457,11 +458,14 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
                     {product.primaryImage?.url && (
-                      <img
-                        src={product.primaryImage.url}
-                        alt={product.namePl}
-                        className="w-16 h-16 object-cover rounded border border-black/10"
-                      />
+                      <div className="flex flex-col items-end gap-1">
+                        <img
+                          src={product.primaryImage.url}
+                          alt={product.namePl}
+                          className="w-16 h-16 object-cover rounded border border-black/10"
+                        />
+                        <ImageFileSize url={product.primaryImage.url} />
+                      </div>
                     )}
                   </div>
                 </CardHeader>

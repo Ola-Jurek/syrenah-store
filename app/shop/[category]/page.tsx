@@ -9,7 +9,7 @@ import {
 } from "@/lib/pricing";
 import { sellableStock } from "@/lib/size-stock";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type Props = {
   params: Promise<{

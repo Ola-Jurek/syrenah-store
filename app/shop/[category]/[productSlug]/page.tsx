@@ -31,7 +31,7 @@ async function resolveProductSlug(productSlug: string): Promise<string | null> {
   return null;
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 type Props = {
   params: Promise<{

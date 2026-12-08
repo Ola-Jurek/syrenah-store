@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// Hero i „najnowsze” mają być widoczne od razu po zapisie w adminie.
-export const dynamic = "force-dynamic";
+// Cache HTML na 60s — zmiany z admina pojawią się max po minucie.
+export const revalidate = 60;
 
 export default async function Home() {
   const heroSettings = await prisma.heroSettings.findFirst({
